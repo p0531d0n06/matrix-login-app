@@ -1,0 +1,8 @@
+# Protect attendee PII, Excel exports, and legacy single-browser prototype with hardcoded secrets
+*.xlsx
+*.xls
+*.csv
+.env
+.env.*
+MATRIX 001.html
+google-sheets-backend/

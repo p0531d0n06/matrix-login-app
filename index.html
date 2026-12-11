@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MATRIX 001</title>
+<style>
+:root{--bg:#05060a;--fg:#e5e4e2;--c:#22e6ff;--g:#e8b84a;--m:#141824;--l:#2a3142;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 ui-sans-serif,system-ui,"Helvetica Neue",Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.gate{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;max-width:440px;margin:auto;text-align:center}
+.logo{letter-spacing:.6em;font-size:28px;font-weight:300}.sub{letter-spacing:.4em;color:var(--c);font-size:12px}
+h1{font-weight:300;letter-spacing:.25em;font-size:20px;margin:18px 0 6px}
+input,select,textarea{background:var(--m);color:var(--fg);border:1px solid var(--l);border-radius:8px;padding:11px;font:inherit;width:100%}
+button{background:transparent;color:var(--c);border:1px solid var(--c);border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer;letter-spacing:.08em}
+button:hover:not(:disabled){background:#22e6ff22}button:disabled{opacity:.4;cursor:not-allowed}
+button.g{color:var(--g);border-color:var(--g)}button.g:hover:not(:disabled){background:#e8b84a22}
+button.x{color:#ff6b6b;border-color:#ff6b6b}button.x:hover:not(:disabled){background:#ff6b6b22}
+.pulse{width:90px;height:90px;border-radius:50%;margin:10px auto;background:radial-gradient(var(--c),transparent 70%);animation:p 1.6s ease-out infinite}
+@keyframes p{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.2);opacity:0}}
+.big{font-size:26px;font-weight:300;letter-spacing:.18em}.gold{color:var(--g)}.cy{color:var(--c)}.dim{opacity:.6}
+#ov{position:fixed;inset:0;pointer-events:none;padding:2vh 3vw}
+.top{display:flex;gap:3vw;letter-spacing:.2em;font-size:1.1vw;text-transform:uppercase}.top b{display:block;font-size:2.6vw;font-weight:300;color:var(--c)}
+.mid{position:absolute;left:0;right:0;bottom:7vh;text-align:center;font-size:2vw;letter-spacing:.35em;font-weight:300;white-space:pre-line;text-shadow:0 0 30px #22e6ff88}
+.cd{position:absolute;inset:0;display:grid;place-items:center;font-size:22vw;font-weight:100;color:var(--g);opacity:.85}
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#05060acc;border:1px solid var(--g);padding:3vh 3vw;min-width:44vw;text-align:center;border-radius:6px;animation:in 1.2s ease both}
+@keyframes in{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1}}
+.exe{position:absolute;inset:12vh 3vw 6vh;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw;align-content:start}
+.tm{border:1px solid var(--l);background:#0a0d14cc;padding:1vw;border-radius:6px;font-size:1.05vw}
+.adm{padding:16px;max-width:1360px;margin:auto}.adm h2{letter-spacing:.2em;font-weight:400;font-size:13px;color:var(--g);margin:22px 0 8px;text-transform:uppercase}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>input,.row>select{width:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--l);padding:5px 6px;text-align:left}td input,td select{padding:4px;border-radius:5px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.tc{border:1px solid var(--l);border-radius:8px;padding:10px;background:var(--m)}
+.pill{padding:2px 7px;border-radius:9px;border:1px solid var(--l);font-size:11px;display:inline-block}
+.warn{background:#ff6b6b22;border:1px solid #ff6b6b;padding:10px;border-radius:8px;margin:8px 0}
+.banner{background:#141824;border:1px solid var(--g);padding:12px;border-radius:8px;margin:12px auto;max-width:780px}
+#nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;gap:6px;align-items:center;padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top,0px));background:#05060af0;border-bottom:1px solid var(--l);overflow-x:auto}
+#nav button{padding:6px 10px;font-size:12px;white-space:nowrap}#nav button.on{background:var(--c);color:#000}#nav b{letter-spacing:.3em;font-size:12px;margin-right:6px}
+#sync{margin-left:auto;font-size:11px;white-space:nowrap}
+#app{padding-top:48px}#ov{padding-top:56px}
+#rc{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:#05060af0;border-top:1px solid var(--l)}
+#rc button{font-size:12px;padding:6px 9px}.reh .mid{bottom:14vh}
+body.kiosk #nav{display:none}body.kiosk #app,body.kiosk #ov{padding-top:0}
+</style>
+</head>
+<body>
+<div id="nav">
+  <b>MATRIX 001</b>
+  <button data-v="gate">GATE</button>
+  <button data-v="arena">ARENA</button>
+  <button data-v="admin">COMMAND CENTRE</button>
+  <button data-v="matching">MATCHING</button>
+  <button data-v="examples">EXAMPLES</button>
+  <button data-v="mission">MISSIONS</button>
+  <button data-v="rehearsal" class="g">REHEARSAL</button>
+  <span id="sync" class="dim"></span>
+</div>
+<div id="app"></div>
+
+<script>
+/**
+ * ============================================================================
+ * CONFIGURATION — Paste your deployed Google Apps Script Web App "/exec" URL:
+ * ============================================================================
+ */
+const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbxD40mWIrZP9eAsWZdzmKmjf_-hnSgmk1FdYIKgOH0cOBN9NvN3zexSImAEno78ZP3uDQ/exec";
+
+// Safe storage helpers
+const LS = (() => {
+  try { localStorage.setItem("mx-t", "1"); localStorage.removeItem("mx-t"); return localStorage; }
+  catch (e) { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; }
+})();
+const SS = (() => {
+  try { sessionStorage.setItem("mx-t", "1"); sessionStorage.removeItem("mx-t"); return sessionStorage; }
+  catch (e) { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; }
+})();
+
+const getApiUrl = () => (DEFAULT_API_URL || LS.getItem("mx-api-url") || "").trim();
+const getAdminToken = () => SS.getItem("mx-admin-token") || "";
+const setAdminToken = t => t ? SS.setItem("mx-admin-token", t) : SS.removeItem("mx-admin-token");
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const setSyncLabel = (txt, cls = "dim") => { const el = $("#sync"); if (el) { el.className = cls; el.textContent = txt; } };
+
+const TG = ["ai","agents","cv","voice","robotics","hardware","backend","frontend","mobile","graphics","ml","fin","infra","fullstack","sim","data"];
+
+// Synthetic data for offline REHEARSAL mode ONLY (Zero real PII or real roster in source)
+const SYNTH_MISSIONS = [
+  { id: "C01", nm: "ALPHA OPS", ch: "Build a working prototype for ALPHA OPS: Autonomous operations.", need: ["backend","agents","frontend"], dom: "backend" },
+  { id: "C02", nm: "TWINCORE", ch: "Build a working prototype for TWINCORE: Agent twins for physical assets.", need: ["agents","hardware","backend"], dom: "hardware" },
+  { id: "C03", nm: "VISIONFLOW", ch: "Build a working prototype for VISIONFLOW: Real-time computer vision inventory.", need: ["cv","ml","mobile"], dom: "cv" },
+  { id: "C04", nm: "AGORA AI", ch: "Build a working prototype for AGORA AI: Agentic marketplace.", need: ["agents","backend","frontend"], dom: "agents" },
+  { id: "C05", nm: "POLAR FIN", ch: "Build a working prototype for POLAR FIN: Quantitative financial intelligence.", need: ["fin","ml","backend"], dom: "fin" },
+  { id: "C06", nm: "CADENCE", ch: "Build a working prototype for CADENCE: Voice AI coaching.", need: ["voice","ai","mobile"], dom: "voice" },
+  { id: "C07", nm: "SIMGRID", ch: "Build a working prototype for SIMGRID: 4D spatial simulation.", need: ["graphics","cv","sim"], dom: "graphics" },
+  { id: "C08", nm: "VERITAS", ch: "Build a working prototype for VERITAS: Decision intelligence.", need: ["fin","ai","frontend"], dom: "fin" },
+  { id: "C09", nm: "KINETIX", ch: "Build a working prototype for KINETIX: Physical AI & robotics.", need: ["robotics","ml","hardware"], dom: "robotics" }
+];
+
+function synthPeople() {
+  const F = SYNTH_MISSIONS.map((m, i) => ({ id: "sf" + i, n: "SYN Founder " + (i + 1), r: "F", s: "approved", co: m.nm, m: m.id, tm: m.id, t: [], prefs: [], ci: false, syn: 1 }));
+  const E = Array.from({ length: 31 }, (_, i) => ({
+    id: "se" + (i + 1),
+    n: "SYN Engineer " + (i + 1),
+    r: "E",
+    s: "approved",
+    co: "",
+    m: null,
+    t: [TG[i % 14], TG[(i * 5 + 3) % 14]],
+    prefs: i % 3 === 0 ? [SYNTH_MISSIONS[i % 9].id, SYNTH_MISSIONS[(i + 2) % 9].id] : [],
+    ci: false,
+    syn: 1
+  }));
+  return [...F, ...E];
+}
+
+const initEmptyState = (rehearsal = false) => ({
+  people: rehearsal ? synthPeople() : [],
+  missions: rehearsal ? JSON.parse(JSON.stringify(SYNTH_MISSIONS)) : [],
+  phase: 0,
+  rev: 0,
+  pub: false,
+  code: "",
+  cap: 0,
+  cd: 0,
+  dl: "",
+  q: [],
+  st: {},
+  me: null
+});
+
+let MODE = "live";
+let S = initEmptyState(false);
+let hist = [], redraw = () => {}, pollTimer = null, TOK = 0, RT = [], AR = false, savingBusy = false;
+
+// ---------------------------------------------------------------------------
+// Google Apps Script API Client (text/plain avoids CORS preflight rejection)
+// ---------------------------------------------------------------------------
+async function apiGet(params = {}) {
+  const base = getApiUrl();
+  if (!base) throw new Error("NO_API_URL");
+  const qs = new URLSearchParams(params).toString();
+  const url = base + (base.includes("?") ? "&" : "?") + qs;
+  const res = await fetch(url, { method: "GET", cache: "no-store" });
+  return res.json();
+}
+
+async function apiPost(action, payload = {}) {
+  const base = getApiUrl();
+  if (!base) throw new Error("NO_API_URL");
+  const token = getAdminToken();
+  const res = await fetch(base, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action, token, ...payload })
+  });
+  const data = await res.json();
+  if (data && data.authError) setAdminToken("");
+  return data;
+}
+
+function applyServerAdminPayload(res) {
+  if (!res || !res.ok) return;
+  const st = res.state || {};
+  S.missions = res.missions || [];
+  S.people = res.people || [];
+  S.phase = st.phase || 0;
+  S.rev = st.rev || 0;
+  S.pub = !!st.pub;
+  S.cap = st.cap || 0;
+  S.cd = st.cd || 0;
+  S.dl = st.dl || "";
+  S.q = st.q || [];
+  S.st = st.st || {};
+  S.code = res.receptionCode || "";
+}
+
+function applyServerPublicPayload(res) {
+  if (!res || !res.ok) return;
+  S.missions = res.missions || [];
+  S.people = res.people || [];
+  S.phase = res.phase || 0;
+  S.rev = res.rev || 0;
+  S.pub = !!res.pub;
+  S.cd = res.cd || 0;
+  S.dl = res.dl || "";
+  S.st = res.st || {};
+  S.me = res.me || null;
+}
+
+// ---------------------------------------------------------------------------
+// Matchmaking Engine (Upgraded with Excel Preference 1 / 2 / 3 weights)
+// ---------------------------------------------------------------------------
+const elig = p => p.s === "approved" && p.ci && p.r !== "S";
+const M = id => S.missions.find(m => m.id === id);
+const isAct = m => m.host || S.people.some(p => p.r === "F" && p.m === m.id && elig(p));
+const hash = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const ROLE = p => p.tf ? "Technical founder" : p.r === "F" ? "Founder" : p.r === "E" ? "Engineer" : "Guest";
+
+function prefFactor(p, mid) {
+  const prefs = Array.isArray(p.prefs) ? p.prefs.filter(Boolean) : (p.pf ? [p.pf] : []);
+  if (!prefs.length) return 0.5;          // Neutral if no preferences recorded
+  if (prefs[0] === mid) return 1.0;       // Preference 1 -> 100%
+  if (prefs[1] === mid) return 0.8;       // Preference 2 -> 80%
+  if (prefs[2] === mid) return 0.65;      // Preference 3 -> 65%
+  return 0.25;
+}
+
+function parts(p, m) {
+  const tags = p.t || [];
+  const need = m.need || [];
+  const k = tags.length;
+  const o = tags.filter(x => need.includes(x)).length;
+  return [
+    0.40 * (k ? Math.min(1, o / 2) : 0.3),
+    0.15 * (tags.includes(m.dom) ? 1 : k ? 0 : 0.3),
+    0.10 * (tags.some(x => ["frontend","mobile","fullstack","agents"].includes(x)) ? 1 : k ? 0.4 : 0.3),
+    0.10 * prefFactor(p, m.id)
+  ];
+}
+const ind = (p, m) => parts(p, m).reduce((a, b) => a + b, 0);
+function tv(list, m) {
+  const u = new Set(list.flatMap(p => p.t || []));
+  const need = m.need || [];
+  return list.filter(p => p.r !== "F").reduce((a, p) => a + ind(p, m), 0) +
+         0.25 * 3 * (need.filter(x => u.has(x)).length / (need.length || 1));
+}
+
+function match() {
+  if (S.phase >= 4) return;
+  const before = JSON.stringify(S.people.map(p => p.tm));
+  const act = S.missions.filter(isAct);
+  S.people.forEach(p => {
+    if (!p.lk) p.tm = null;
+    if (p.r === "F" && p.m && elig(p) && act.includes(M(p.m))) p.tm = p.m;
+    if (!p.lk) p.why = "";
+  });
+  const pool = S.people.filter(p => elig(p) && p.r !== "F");
+  const free = pool.filter(p => !p.lk || !M(p.tm));
+  free.forEach(p => { if (p.lk && !M(p.tm)) { p.lk = false; p.tm = null; } });
+
+  if (act.length) {
+    const cap = S.cap || Math.ceil(pool.length / act.length);
+    const T = m => S.people.filter(p => p.tm === m.id && elig(p) && p.r !== "F");
+    free.filter(p => !p.lk)
+      .sort((a, b) => Math.max(...act.map(m => ind(b, m))) - Math.max(...act.map(m => ind(a, m))))
+      .forEach(p => {
+        let best = null, bv = -1;
+        act.forEach(m => {
+          const l = T(m);
+          const lim = S.cap || m.target || cap;
+          if (l.length >= Math.max(lim, cap)) return;
+          const g = tv([...l, p], m) - tv(l, m);
+          if (g > bv) { bv = g; best = m; }
+        });
+        if (best) p.tm = best.id;
+      });
+
+    const fr = free.filter(p => !p.lk && p.tm);
+    for (let pass = 0; pass < 10; pass++) {
+      for (const a of fr) for (const b of fr) {
+        if (a.tm === b.tm) continue;
+        const ma = M(a.tm), mb = M(b.tm), la = T(ma), lb = T(mb);
+        const d = tv(la.map(x => x === a ? b : x), ma) + tv(lb.map(x => x === b ? a : x), mb) - tv(la, ma) - tv(lb, mb);
+        if (d > 1e-6) { const t = a.tm; a.tm = b.tm; b.tm = t; }
+      }
+    }
+    fr.forEach(p => {
+      const m = M(p.tm);
+      const o = (p.t || []).filter(x => (m.need || []).includes(x));
+      const pIdx = (p.prefs || []).indexOf(m.id);
+      const pNote = pIdx >= 0 ? ` · Pref #${pIdx + 1}` : "";
+      p.why = (o.length ? `Skills ${o.join(", ")} fit ${m.nm}` : `Balanced fill for ${m.nm}`) + pNote;
+    });
+  }
+  if (JSON.stringify(S.people.map(p => p.tm)) !== before) S.pub = false;
+}
+
+// Rehearsal local save vs Live Google Sheet sync
+function saveRehearsal() {
+  LS.setItem("mx-rehearsal", JSON.stringify(S));
+}
+function loadRehearsal() {
+  try { return JSON.parse(LS.getItem("mx-rehearsal")); } catch (e) { return null; }
+}
+
+async function syncAdminToSheet(extra = {}) {
+  if (MODE === "rehearsal") { saveRehearsal(); redraw(); return; }
+  savingBusy = true;
+  setSyncLabel("Saving to Google Sheet…", "gold");
+  try {
+    const peopleUpdates = S.people.map(p => ({
+      id: p.id,
+      ci: !!p.ci,
+      s: p.s,
+      t: p.t,
+      prefs: p.prefs || [],
+      tm: p.tm || "",
+      lk: !!p.lk,
+      why: p.why || ""
+    }));
+    const statePatch = {
+      phase: S.phase,
+      rev: S.rev,
+      pub: S.pub,
+      cap: S.cap,
+      cd: S.cd,
+      dl: S.dl,
+      st: S.st,
+      q: S.q
+    };
+    const res = await apiPost("saveAdmin", { statePatch, peopleUpdates, ...extra });
+    if (res && res.ok) {
+      applyServerAdminPayload(res);
+      setSyncLabel("Synced with Sheet ✓", "cy");
+      redraw();
+    } else {
+      setSyncLabel("Sync error: " + ((res && res.error) || "failed"), "gold");
+    }
+  } catch (err) {
+    setSyncLabel("Offline / API unreachable", "gold");
+  } finally {
+    savingBusy = false;
+  }
+}
+
+function commit(fn, extra = {}) {
+  hist.push(JSON.stringify(S.people));
+  if (hist.length > 15) hist.shift();
+  if (fn) fn();
+  match();
+  if (MODE === "rehearsal") {
+    saveRehearsal();
+    redraw();
+  } else {
+    redraw();
+    syncAdminToSheet(extra);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Backend Setup Prompt & Organiser Login UI
+// ---------------------------------------------------------------------------
+function renderSetupPrompt(retryRoute) {
+  const cur = getApiUrl();
+  $("#app").innerHTML = `
+    <div class="adm">
+      <div class="banner">
+        <div class="big gold">CONNECT GOOGLE SHEETS BACKEND</div>
+        <p class="dim">No backend URL is configured yet. Deploy <code>google-sheets-backend/Code.gs</code> in your private Google Sheet as a Web App and paste the <code>/exec</code> URL below (or set <code>DEFAULT_API_URL</code> in <code>index.html</code> before pushing to <code>github.io</code>).</p>
+        <div class="row">
+          <input id="apiurl" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(cur)}" style="flex:1;min-width:280px">
+          <button id="apisave" class="g">Save &amp; Connect</button>
+          <button onclick="go('rehearsal')">Try Offline Rehearsal</button>
+        </div>
+        <div id="apimsg" class="dim" style="margin-top:8px"></div>
+      </div>
+    </div>`;
+  $("#apisave").onclick = async () => {
+    const v = $("#apiurl").value.trim();
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(v)) {
+      $("#apimsg").textContent = "Please paste a valid Google Apps Script /exec Web App URL.";
+      return;
+    }
+    LS.setItem("mx-api-url", v);
+    $("#apimsg").textContent = "Testing connection…";
+    try {
+      const res = await apiGet({ action: "ping" });
+      if (res && res.ok) {
+        setSyncLabel("Connected ✓", "cy");
+        go(retryRoute);
+      } else {
+        $("#apimsg").textContent = "Unexpected response: " + JSON.stringify(res);
+      }
+    } catch (e) {
+      $("#apimsg").textContent = "Could not reach Web App. Verify 'Who has access: Anyone' in Apps Script deployment.";
+    }
+  };
+}
+
+function renderAdminLogin(targetRoute, title) {
+  if (!getApiUrl()) return renderSetupPrompt(targetRoute);
+  $("#app").innerHTML = `
+    <div class="gate">
+      <div class="big">${esc(title)}</div>
+      <div class="dim">Verified against separate Google Apps Script secret storage</div>
+      <input id="pw" type="password" placeholder="Organiser passcode" autocomplete="current-password">
+      <button id="pg" class="g">UNLOCK</button>
+      <div id="pm" class="dim"></div>
+    </div>`;
+  const unlock = async () => {
+    const passcode = $("#pw").value;
+    if (!passcode) return;
+    $("#pg").disabled = true;
+    $("#pm").textContent = "Verifying…";
+    try {
+      const res = await apiPost("adminLogin", { passcode });
+      if (res && res.ok && res.token) {
+        setAdminToken(res.token);
+        go(targetRoute);
+      } else {
+        $("#pm").textContent = (res && res.error) || "Incorrect passcode.";
+        $("#pg").disabled = false;
+      }
+    } catch (err) {
+      $("#pm").textContent = "Network error reaching Google Sheets API.";
+      $("#pg").disabled = false;
+    }
+  };
+  $("#pg").onclick = unlock;
+  $("#pw").onkeydown = e => { if (e.key === "Enter") unlock(); };
+}
+
+// ---------------------------------------------------------------------------
+// Router
+// ---------------------------------------------------------------------------
+function clearTimers() {
+  RT.forEach(clearTimeout);
+  RT = [];
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+function go(v) {
+  TOK++;
+  clearTimers();
+  hist = [];
+  MODE = (v === "rehearsal" || (v === "admin" && AR)) ? "rehearsal" : "live";
+  redraw = () => {};
+  $("#app").className = "";
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+
+  if (MODE === "rehearsal") {
+    S = loadRehearsal() || initEmptyState(true);
+    setSyncLabel("REHEARSAL (local synthetic)", "gold");
+  } else {
+    setSyncLabel(getApiUrl() ? "LIVE" : "Setup needed", getApiUrl() ? "cy" : "gold");
+  }
+  ({ gate, arena, admin, matching, examples, mission, rehearsal })[v]();
+}
+
+// ---------------------------------------------------------------------------
+// 1. GATE — Public Attendee Mobile Check-In (Zero Roster Exposure)
+// ---------------------------------------------------------------------------
+function gate() {
+  if (!getApiUrl()) return renderSetupPrompt("gate");
+  $("#app").innerHTML = `
+    <div class="gate">
+      <div class="logo">M A T R I X</div>
+      <div class="sub">001 / LONDON</div>
+      <h1>ENTER THE NETWORK.</h1>
+      <input id="f" placeholder="First name" autocomplete="given-name">
+      <input id="l" placeholder="Last name (leave blank if single name)" autocomplete="family-name">
+      <input id="c" placeholder="Reception code" autocapitalize="none">
+      <button id="go" class="g">ENTER</button>
+      <div id="msg" class="dim"></div>
+    </div>`;
+
+  const submit = async () => {
+    const firstName = $("#f").value.trim();
+    const lastName = $("#l").value.trim();
+    const code = $("#c").value.trim();
+    if (!firstName) { $("#msg").textContent = "Please enter your first name."; return; }
+    $("#go").disabled = true;
+    $("#msg").textContent = "Establishing link…";
+    try {
+      const res = await apiPost("checkIn", { firstName, lastName, code });
+      if (!res.ok) {
+        $("#msg").textContent = res.error || "Please see reception.";
+        $("#go").disabled = false;
+        return;
+      }
+      const p = res.person;
+      LS.setItem("mx-me-id", p.id);
+      LS.setItem("mx-me-ctok", res.ctok || "");
+      navigator.vibrate && navigator.vibrate([40, 60, 40]);
+      $("#app").innerHTML = `
+        <div class="gate">
+          <div class="pulse"></div>
+          <div class="big cy">SIGNAL ACQUIRED.</div>
+          <div class="big">WELCOME, ${esc((p.firstName || p.n).toUpperCase())}.</div>
+          <div class="gold">YOUR NETWORK IS FORMING.</div>
+          <div>${ROLE(p)}</div>
+          <div class="row" style="justify-content:center">${(p.t || []).map(x => `<span class="pill">${esc(x)}</span>`).join("")}</div>
+          <button onclick="go('mission')">Mission briefing</button>
+        </div>`;
+    } catch (e) {
+      $("#msg").textContent = "Connection error. Please retry or see reception.";
+      $("#go").disabled = false;
+    }
+  };
+  $("#go").onclick = submit;
+  $("#c").onkeydown = e => { if (e.key === "Enter") submit(); };
+}
+
+// ---------------------------------------------------------------------------
+// 2. MISSIONS — Attendee Personal Team Reveal (Live Polled)
+// ---------------------------------------------------------------------------
+async function mission() {
+  if (!getApiUrl()) return renderSetupPrompt("mission");
+  const myId = LS.getItem("mx-me-id") || "";
+  const myTok = LS.getItem("mx-me-ctok") || "";
+
+  redraw = () => {
+    const p = S.me;
+    const m = p && p.tm ? M(p.tm) : null;
+    const i = m ? S.missions.findIndex(x => x.id === m.id) : -1;
+    $("#app").innerHTML = `<div class="gate"><div class="logo">M A T R I X</div>` + (
+      !myId || !p ? `<p>Check in first at the gate.</p><button onclick="go('gate')">Go to gate</button>` :
+      S.pub && S.phase >= 4 && i >= 0 && i < S.rev && m
+        ? `<div class="big gold">MISSION 0${i + 1}</div>
+           <div class="big">${esc(m.nm)}</div>
+           <p>${esc(m.ch)}</p>
+           <p class="dim">Team</p>
+           ${(p.teammates || []).map(x => `<div>${esc(x.n)} <span class="dim">${ROLE(x)}</span></div>`).join("")}
+           <div class="cy" style="margin-top:10px">CONNECTION ESTABLISHED.<br>MISSION ASSIGNED.</div>`
+        : `<div class="pulse"></div>
+           <div class="cy">SIGNAL ACQUIRED, ${esc(p.n.split(" ")[0].toUpperCase())}.</div>
+           <p class="dim">Your team is hidden until the reveal.</p>`
+    ) + `</div>`;
+    if (m && S.pub && S.phase >= 4 && i === S.rev - 1 && window._v !== S.rev) {
+      window._v = S.rev;
+      navigator.vibrate && navigator.vibrate([60, 40, 60, 40, 120]);
+    }
+  };
+
+  const pull = async () => {
+    try {
+      const res = await apiGet({ action: "publicState", personId: myId, ctok: myTok });
+      if (res && res.ok) { applyServerPublicPayload(res); redraw(); }
+    } catch (e) {}
+  };
+  $("#app").innerHTML = `<div class="gate"><div class="pulse"></div><div class="dim">Syncing signal…</div></div>`;
+  await pull();
+  pollTimer = setInterval(pull, 3500);
+}
+
+// ---------------------------------------------------------------------------
+// 3. ARENA — Cinematic Projector Network Canvas (Live Polled or Rehearsal)
+// ---------------------------------------------------------------------------
+function arena() {
+  if (MODE === "live" && !getApiUrl()) return renderSetupPrompt("arena");
+  $("#app").innerHTML = '<canvas id="cv"></canvas><div id="ov"></div>';
+  const cv = $("#cv"), x = cv.getContext("2d");
+  let W, H;
+  const rs = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+  rs();
+  onresize = rs;
+
+  const RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let muted = true;
+  const keyHandler = e => { if (e.key === "m") muted = !muted; };
+  addEventListener("keydown", keyHandler);
+
+  const beep = () => {
+    if (muted) return;
+    try {
+      const a = new AudioContext(), o = a.createOscillator(), g = a.createGain();
+      o.frequency.value = 440; g.gain.value = 0.05;
+      o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.25);
+    } catch (e) {}
+  };
+
+  const N = {}, waves = [], seen = new Set();
+  const P = Array.from({ length: RM ? 15 : 80 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random() * 2e-4 + 5e-5 }));
+  let lastRev = 0, lastHTML = "";
+  const live = () => S.people.filter(elig), act = () => S.missions.filter(isAct);
+
+  function ov() {
+    const L = live(), A = act(), f = L.filter(p => p.r === "F").length, e = L.length - f, ph = S.phase, left = S.cd - Date.now();
+    let conns = ph >= 4 ? L.filter(p => p.r !== "F" && S.missions.indexOf(M(p.tm)) < S.rev).length
+              : ph === 3 ? L.filter(p => p.tm && p.r !== "F").length
+              : ph === 2 ? L.filter(p => p.r !== "F").length : 0;
+    const T = ["", "THE NETWORK IS AWAKENING.", "INDIVIDUAL INTELLIGENCE.\nCOLLECTIVE POTENTIAL.", "CONVERGENCE", "", ""][ph] || "";
+    let h = `<div class="top"><div>Signals detected<b>${L.length}</b></div><div>Founders online<b>${f}</b></div><div>Engineers online<b>${e}</b></div><div>Missions available<b>${A.length}</b></div><div>Connections established<b>${conns}</b></div></div>`;
+    if (ph === 0) h += `<div class="mid">M A T R I X  001 / LONDON\nAWAITING SIGNALS</div>`;
+    else if (T) h += `<div class="mid">${T}</div>`;
+    if (ph === 3 && left > 0) h += `<div class="cd">${Math.ceil(left / 1000)}</div>`;
+    if (ph === 4) {
+      const i = S.rev - 1, m = S.missions[i];
+      if (!m || S.rev === 0) h += `<div class="mid">THE REVEAL</div>`;
+      else {
+        const mem = S.people.filter(p => p.tm === m.id && elig(p));
+        h += `<div class="card"><div class="gold">MISSION 0${i + 1}</div><div class="big">${esc(m.nm)}</div><p>Founders: ${esc(mem.filter(p => p.r === "F").map(p => p.n).join(", ") || "—")}</p><p>Engineers: ${esc(mem.filter(p => p.r !== "F").map(p => p.n).join(", ") || "—")}</p><p class="dim">${esc(m.ch)}</p><div class="cy">CONNECTION ESTABLISHED.<br>MISSION ASSIGNED.</div></div>`;
+      }
+    }
+    if (ph === 5) {
+      const d = S.dl ? new Date(S.dl) - Date.now() : 0, z = n => String(n).padStart(2, "0");
+      h += `<div class="mid" style="top:7vh;bottom:auto;font-size:2.4vw">${S.dl ? (d > 0 ? z(d / 36e5 | 0) + ":" + z(d / 6e4 % 60 | 0) + ":" + z(d / 1e3 % 60 | 0) : "SUBMISSIONS CLOSED") : "DEADLINE NOT SET"}</div><div class="exe">${S.missions.filter(m => S.people.some(p => p.tm === m.id && elig(p))).map(m => `<div class="tm"><b class="gold">${esc(m.nm)}</b> <span class="pill">${esc(S.st[m.id] || "Building")}</span><div class="dim">${esc(m.ch)}</div></div>`).join("")}</div>`;
+    }
+    if (h !== lastHTML && $("#ov")) { $("#ov").innerHTML = h; lastHTML = h; }
+    if (S.rev !== lastRev) { lastRev = S.rev; beep(); }
+  }
+
+  const tk = TOK;
+  const iv = setInterval(() => { tk !== TOK ? clearInterval(iv) : ov(); }, 250);
+
+  if (MODE === "live") {
+    const pull = async () => {
+      if (tk !== TOK) return;
+      try {
+        const res = await apiGet({ action: "publicState" });
+        if (res && res.ok) { applyServerPublicPayload(res); setSyncLabel("LIVE · Synced ✓", "cy"); }
+      } catch (e) { setSyncLabel("LIVE · Reconnecting…", "gold"); }
+    };
+    pull();
+    pollTimer = setInterval(pull, 2800);
+  }
+
+  function frame(t) {
+    if (tk !== TOK) { removeEventListener("keydown", keyHandler); return; }
+    const L = live(), A = act(), ph = S.phase, cx = W / 2, cy = H / 2;
+    const prog = ph === 3 && S.cd ? Math.min(1, Math.max(0, 1 - (S.cd - Date.now()) / 1e4)) : ph > 3 ? 1 : 0;
+    const Rr = Math.min(W * 0.3, H * 0.36) * (1 - 0.3 * prog), an = {};
+    A.forEach((m, i) => { const a = i / A.length * 6.283 - 1.5708; an[m.id] = [cx + Math.cos(a) * Rr * 1.25, cy + Math.sin(a) * Rr]; });
+    [...seen].forEach(id => { if (!L.some(p => p.id === id)) { seen.delete(id); delete N[id]; } });
+    L.forEach(p => {
+      if (!N[p.id]) N[p.id] = { x: cx + (Math.random() - 0.5) * 60, y: cy + (Math.random() - 0.5) * 60, vx: 0, vy: 0, h: hash(p.id) % 628 / 100 };
+      if (!seen.has(p.id)) { seen.add(p.id); waves.push({ x: N[p.id].x, y: N[p.id].y, t }); }
+    });
+    x.globalCompositeOperation = "source-over"; x.fillStyle = "#05060a"; x.fillRect(0, 0, W, H);
+    P.forEach(q => { q.y = (q.y - q.s * 16 + 1) % 1; x.fillStyle = "#e5e4e233"; x.fillRect(q.x * W, q.y * H, 1.5, 1.5); });
+    x.globalCompositeOperation = "lighter";
+    A.forEach(m => {
+      if (ph < 2) return;
+      const [ax, ay] = an[m.id];
+      [60, 95].forEach((r, k) => { x.strokeStyle = "#22e6ff22"; x.setLineDash(k ? [4, 8] : []); x.beginPath(); x.arc(ax, ay, r * (1 - 0.25 * prog), 0, 6.283); x.stroke(); });
+      x.setLineDash([]);
+      if (m.host) { x.globalCompositeOperation = "source-over"; x.fillStyle = "#e8b84a"; x.font = (W * 0.011 | 0) + "px sans-serif"; x.textAlign = "center"; x.fillText(m.nm + " (" + m.host + ")", ax, ay + 4); x.globalCompositeOperation = "lighter"; }
+    });
+    const tgt = p => {
+      if (ph < 2) return [cx, cy];
+      const id = (ph >= 3 && p.tm) ? p.tm : A.length ? A[hash(p.id) % A.length].id : null;
+      return an[id] || [cx, cy];
+    };
+    const arr = L.map(p => [p, N[p.id]]);
+    arr.forEach(([p, n]) => {
+      const f = p.r === "F", [tx, ty] = tgt(p), dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy) || 1;
+      if (ph < 2) {
+        n.vx += (Math.sin(t / 2e3 + n.h) * 0.05) - dx * 0.00012 * (d > Math.min(W, H) * 0.3 ? 1 : 0) + (cx - n.x) * 0.00004;
+        n.vy += (Math.cos(t / 2300 + n.h) * 0.05) + (cy - n.y) * 0.00004;
+      } else {
+        const k = f ? 0.02 : ph >= 3 ? 0.015 + prog * 0.02 : 0.004;
+        const orb = f ? 0 : (ph >= 3 ? 0.4 - prog * 0.3 : 1.1);
+        const want = f ? 0 : (ph >= 3 ? 70 - prog * 30 : 80 + n.h * 6);
+        n.vx += (dx - dx / d * want) * k * 0.1 - dy / d * orb * 0.05;
+        n.vy += (dy - dy / d * want) * k * 0.1 + dx / d * orb * 0.05;
+      }
+      arr.forEach(([, m]) => { if (m === n) return; const ex = n.x - m.x, ey = n.y - m.y, e = Math.hypot(ex, ey) || 1; if (e < 46) { n.vx += ex / e * 0.25; n.vy += ey / e * 0.25; } });
+      n.vx *= 0.92; n.vy *= 0.92; n.x += n.vx; n.y += n.vy;
+      const jt = Date.now() - (p.at || 0) < 2500 ? 1.8 : 0.25;
+      n.x += Math.sin(t / 35 + n.h) * jt; n.y += Math.cos(t / 41 + n.h) * jt;
+    });
+    arr.forEach(([p, n]) => {
+      if (p.r === "F" || ph < 2) return;
+      const rv = ph >= 4 && S.missions.indexOf(M(p.tm)) < S.rev;
+      const f = L.find(q => q.r === "F" && q.m === (ph >= 3 && p.tm ? p.tm : (A[hash(p.id) % A.length] || {}).id));
+      if (!f || (ph >= 4 && !rv)) return;
+      const m = N[f.id];
+      x.strokeStyle = rv ? "#e8b84a99" : ph === 3 ? "#22e6ff77" : "#22e6ff22";
+      x.lineWidth = rv ? 1.6 : 1;
+      x.beginPath(); x.moveTo(n.x, n.y); x.lineTo(m.x, m.y); x.stroke();
+    });
+    arr.forEach(([p, n]) => {
+      const f = p.r === "F", r = (f ? 10 : 4) * (1 + 0.18 * Math.sin(t / (RM ? 4e3 : 700) + n.h)), c = f ? "232,184,74" : "34,230,255";
+      [[r * 4, 0.08], [r * 2, 0.2], [r, 0.95]].forEach(([q, a]) => { x.fillStyle = `rgba(${c},${a})`; x.beginPath(); x.arc(n.x, n.y, q, 0, 6.283); x.fill(); });
+      if (f && ph >= 1) { x.globalCompositeOperation = "source-over"; x.fillStyle = "#e5e4e2"; x.font = (W * 0.011 | 0) + "px sans-serif"; x.textAlign = "center"; x.fillText(p.n, n.x, n.y + r * 2 + 14); x.globalCompositeOperation = "lighter"; }
+    });
+    for (let i = waves.length - 1; i >= 0; i--) {
+      const w = waves[i], a = (t - w.t) / 2500;
+      if (a > 1) { waves.splice(i, 1); continue; }
+      x.strokeStyle = `rgba(34,230,255,${0.6 * (1 - a)})`; x.lineWidth = 2; x.beginPath(); x.arc(w.x, w.y, a * Math.max(W, H) * 0.5, 0, 6.283); x.stroke();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  redraw = ov;
+}
+
+// ---------------------------------------------------------------------------
+// 4. REHEARSAL — Offline Synthetic Simulation Bar
+// ---------------------------------------------------------------------------
+function rehearsal() {
+  arena();
+  const a = $("#app"); a.className = "reh";
+  const bar = document.createElement("div"); bar.id = "rc";
+  bar.innerHTML = '<span class="pill">REHEARSAL · SYNTHETIC DATA</span>' + [
+    ["n", "Simulate next arrival"], ["t", "Simulate 10 arrivals"], ["a", "Simulate all arrivals"],
+    ["g", "Generate teams"], ["p", "Approve teams"], ["r", "Cinematic team reveal"], ["x", "Reset simulation"]
+  ].map(([k, t]) => `<button data-a="${k}" class="${k === "r" ? "g" : k === "x" ? "x" : ""}">${t}</button>`).join("");
+  a.appendChild(bar);
+
+  const pend = () => S.people.filter(p => p.s === "approved" && p.r !== "S" && !p.ci).sort(() => Math.random() - 0.5);
+  const arr = p => { if (S.phase === 0) S.phase = 1; commit(() => { p.ci = true; p.at = Date.now(); }); };
+  const stag = (l, ms) => l.forEach((p, i) => RT.push(setTimeout(() => arr(p), i * ms)));
+
+  const act = {
+    n: () => { const l = pend(); l[0] && arr(l[0]); },
+    t: () => stag(pend().slice(0, 10), 400),
+    a: () => stag(pend(), 140),
+    g: () => commit(() => { S.phase = Math.max(S.phase, 2); }),
+    p: () => { S.pub = true; saveRehearsal(); redraw(); },
+    r: () => {
+      RT.forEach(clearTimeout); RT = []; S.pub = true; S.phase = 3; S.cd = Date.now() + 1e4; S.rev = 0; saveRehearsal(); redraw();
+      const step = () => {
+        S.rev++; saveRehearsal(); redraw();
+        if (S.rev < S.missions.length) RT.push(setTimeout(step, 4000));
+        else RT.push(setTimeout(() => { S.phase = 5; S.dl = new Date(Date.now() + 4 * 36e5 - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16); saveRehearsal(); redraw(); }, 5000));
+      };
+      RT.push(setTimeout(() => { S.phase = 4; S.rev = 0; saveRehearsal(); step(); }, 10300));
+    },
+    x: () => { RT.forEach(clearTimeout); RT = []; S = initEmptyState(true); saveRehearsal(); redraw(); }
+  };
+  bar.querySelectorAll("button").forEach(b => b.onclick = () => act[b.dataset.a]());
+}
+
+// ---------------------------------------------------------------------------
+// 5. MATCHING — Criteria & Editable Mission Requirements
+// ---------------------------------------------------------------------------
+async function matching() {
+  if (MODE === "live") {
+    if (!getApiUrl()) return renderSetupPrompt("matching");
+    if (!getAdminToken()) return renderAdminLogin("matching", "MATCHING CONFIG");
+    $("#app").innerHTML = `<div class="adm"><div class="dim">Loading Google Sheet missions…</div></div>`;
+    const res = await apiPost("adminState");
+    if (!res || !res.ok) return renderAdminLogin("matching", "MATCHING CONFIG");
+    applyServerAdminPayload(res);
+  }
+
+  redraw = () => {
+    const P = S.people.filter(p => p.r !== "S" && p.s !== "reserve"), tg = P.filter(p => (p.t || []).length);
+    $("#app").innerHTML = `
+      <div class="adm">
+        <div class="big">WHAT WE MATCH ON</div>
+        <p>Every engineer is scored against every active challenge in your Google Sheet, then teams are optimised globally by swapping members whenever total team value rises. Scores are organiser-only.</p>
+        <table>
+          <tr><th>Weight<th>Factor<th>Data it uses (Google Sheet columns)</tr>
+          <tr><td>40%<td>Technical relevance<td>Overlap between engineer skill tags (Cols G–H) and challenge <code>Technical needs</code> (Col F)</tr>
+          <tr><td>25%<td>Team complementarity<td>Share of the challenge's <code>Technical needs</code> covered by the whole team</tr>
+          <tr><td>15%<td>Domain experience<td>Engineer has the challenge's <code>Core domain</code> tag (Col G)</tr>
+          <tr><td>10%<td>Rapid prototyping<td>Tags like <code>frontend</code>, <code>mobile</code>, <code>fullstack</code>, <code>agents</code></tr>
+          <tr><td>10%<td>Ranked Preferences<td><code>Preference 1–3</code> (Cols M–O): Pref #1 = 100%, Pref #2 = 80%, Pref #3 = 65%, neutral = 50%</tr>
+        </table>
+
+        <h2>Mission requirements (syncs directly to Challenges!F:G)</h2>
+        <table>
+          <tr><th>ID<th>Mission<th>Needed skills (Col F)<th>Core domain (Col G)<th>Team fit now</tr>
+          ${S.missions.map(m => {
+            const mem = S.people.filter(p => p.tm === m.id && elig(p));
+            return `<tr>
+              <td class="gold">${esc(m.id)}
+              <td>${esc(m.nm)}${m.host ? " (" + esc(m.host) + ")" : ""}
+              <td><input data-mn="${esc(m.id)}" value="${esc((m.need || []).join(", "))}">
+              <td><input data-md="${esc(m.id)}" value="${esc(m.dom || "")}" style="width:110px">
+              <td>${mem.length ? tv(mem, m).toFixed(2) : "-"}
+            </tr>`;
+          }).join("")}
+        </table>
+
+        <h2>Engineers &amp; founders with skill tags (${tg.length})</h2>
+        ${tg.map(p => `<div style="margin:4px 0">${esc(p.n)} <span class="dim">${ROLE(p)} · ${esc(p.s)}</span> ${(p.t || []).map(t => `<span class="pill">${esc(t)}</span>`).join(" ")}</div>`).join("")}
+        <h2>Valid tags</h2>
+        <p class="dim">${TG.join(", ")}</p>
+      </div>`;
+
+    document.querySelectorAll("[data-mn]").forEach(e => e.onchange = () => {
+      const m = M(e.dataset.mn);
+      m.need = e.value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      commit(null, { missionUpdates: [{ id: m.id, need: m.need, dom: m.dom }] });
+    });
+    document.querySelectorAll("[data-md]").forEach(e => e.onchange = () => {
+      const m = M(e.dataset.md);
+      m.dom = e.value.trim().toLowerCase();
+      commit(null, { missionUpdates: [{ id: m.id, need: m.need, dom: m.dom }] });
+    });
+  };
+  redraw();
+}
+
+// ---------------------------------------------------------------------------
+// 6. EXAMPLES — Full Attendance Simulation on Live Sheet Data (Organiser Auth)
+// ---------------------------------------------------------------------------
+async function examples() {
+  if (!getApiUrl()) return renderSetupPrompt("examples");
+  if (!getAdminToken()) return renderAdminLogin("examples", "EXAMPLE MATCHES");
+
+  $("#app").innerHTML = `<div class="adm"><div class="dim">Loading roster from Google Sheet for simulation…</div></div>`;
+  const res = await apiPost("adminState");
+  if (!res || !res.ok) return renderAdminLogin("examples", "EXAMPLE MATCHES");
+
+  const keep = S;
+  const T = initEmptyState(false);
+  T.missions = JSON.parse(JSON.stringify(res.missions || []));
+  T.people = JSON.parse(JSON.stringify(res.people || []))
+    .filter(p => p.s === "approved")
+    .map(p => ({ ...p, ci: true, lk: false }));
+  S = T;
+
+  let csv = [["challenge_id","mission","name","role","skills","prefs","tech","domain","proto","pref","total","rationale"]];
+  try {
+    match();
+    const A = S.missions.filter(isAct), at = S.people.filter(elig), f = x => x.toFixed(2);
+    const teams = A.map((m, idx) => {
+      const mem = S.people.filter(p => p.tm === m.id && elig(p));
+      const eng = mem.filter(p => p.r !== "F");
+      const u = new Set(mem.flatMap(p => p.t || []));
+      const cov = (m.need || []).filter(x => u.has(x)), miss = (m.need || []).filter(x => !u.has(x));
+      return `<div class="tc" style="margin:10px 0">
+        <b class="gold">${esc(m.id)} · ${esc(m.nm)}</b> <span class="dim">needs: ${esc((m.need || []).join(", "))} · domain: ${esc(m.dom || "-")}</span>
+        <div>Founders: ${esc(mem.filter(p => p.r === "F").map(p => p.n).join(", ") || "-")} · Team value <b>${f(tv(mem, m))}</b> · covers ${cov.length}/${(m.need || []).length} needed skills${miss.length ? " (missing: " + esc(miss.join(", ")) + ")" : ""}</div>
+        <table>
+          <tr><th>Engineer<th>Skill tags<th>Prefs<th>Tech .40<th>Domain .15<th>Proto .10<th>Pref .10<th>Total<th>Why</tr>
+          ${eng.map(p => {
+            const q = parts(p, m);
+            csv.push([m.id, m.nm, p.n, ROLE(p), (p.t || []).join(";"), (p.prefs || []).join(";"), ...q.map(f), f(q.reduce((a, b) => a + b, 0)), p.why || ""]);
+            return `<tr>
+              <td>${esc(p.n)}
+              <td>${(p.t || []).length ? esc(p.t.join(", ")) : '<span class="dim">no skill data</span>'} <span class="dim">${esc(p.sk || "")}</span>
+              <td>${esc((p.prefs || []).join(", ") || "-")}
+              <td>${f(q[0])}<td>${f(q[1])}<td>${f(q[2])}<td>${f(q[3])}
+              <td><b>${f(q.reduce((a, b) => a + b, 0))}</b>
+              <td class="dim">${esc(p.why || "")}
+            </tr>`;
+          }).join("")}
+        </table>
+      </div>`;
+    }).join("");
+
+    const np = at.filter(p => p.r !== "F" && !p.tm);
+    $("#app").innerHTML = `
+      <div class="adm">
+        <div class="big">EXAMPLE MATCHES · SIMULATED FULL ATTENDANCE</div>
+        <p class="dim">Simulated in memory from your private Google Sheet: ${at.length} approved participants checked in (${at.filter(p => p.r === "F").length} founders, ${at.filter(p => p.r !== "F").length} engineers). Nothing here writes to the live Google Sheet.</p>
+        <div class="row"><button id="xc">Export Simulation CSV</button></div>
+        <textarea id="xcsv" style="display:none;height:140px;margin-top:8px"></textarea>
+        ${teams}
+        <p class="dim">Unassigned: ${esc(np.map(p => p.n).join(", ") || "none")}.</p>
+      </div>`;
+  } finally {
+    S = keep;
+  }
+  $("#xc").onclick = () => {
+    const b = $("#xcsv");
+    b.style.display = "block";
+    b.value = csv.map(a => a.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+    b.select();
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 7. COMMAND CENTRE — Organiser Live Control & Two-Way Google Sheet Sync
+// ---------------------------------------------------------------------------
+async function admin() {
+  if (MODE === "live") {
+    if (!getApiUrl()) return renderSetupPrompt("admin");
+    if (!getAdminToken()) return renderAdminLogin("admin", "COMMAND CENTRE");
+    $("#app").innerHTML = `<div class="adm"><div class="dim">Syncing with Google Sheet…</div></div>`;
+    try {
+      const res = await apiPost("adminState");
+      if (!res || !res.ok) return renderAdminLogin("admin", "COMMAND CENTRE");
+      applyServerAdminPayload(res);
+      match();
+      setSyncLabel("Synced with Sheet ✓", "cy");
+    } catch (e) {
+      return renderSetupPrompt("admin");
+    }
+  }
+
+  let flt = "all";
+  const exportCsv = () => {
+    const r = [["challenge_id", "company", "person_id", "name", "role", "locked", "rationale"]];
+    S.missions.forEach(m => S.people.filter(p => p.tm === m.id && elig(p)).forEach(p => r.push([m.id, m.nm, p.id, p.n, ROLE(p), p.lk ? "yes" : "", p.why || ""])));
+    $("#csvbox").style.display = "block";
+    $("#csvbox").value = r.map(a => a.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+    $("#csvbox").select();
+  };
+
+  redraw = () => {
+    const L = S.people.filter(elig), A = S.missions.filter(isAct);
+    const nE = L.filter(p => p.r !== "F").length, mx = S.cap || 5;
+    const over = A.length > 0 && nE > mx * A.length;
+    const need = A.length ? Math.max(0, Math.ceil(nE / mx) - A.length) : 0;
+    const rows = S.people.filter(p => flt === "all" || (flt === "absent" ? !p.ci : flt === "present" ? p.ci : p.s === flt));
+
+    $("#app").innerHTML = `
+      <div class="adm">
+        <div class="row">
+          <b class="big">MATRIX 001 · COMMAND CENTRE</b>
+          <span class="pill">${MODE.toUpperCase()}</span>
+          <button id="mode">${MODE === "live" ? "Switch to REHEARSAL sandbox" : "Back to LIVE Google Sheet"}</button>
+          ${MODE === "live" ? `<button id="pull">Refresh from Sheet</button>
+          <span>Reception code: <input id="code" value="${esc(S.code)}" style="width:120px" placeholder="Set in Sheet"></span>
+          <button id="apiCfg">Backend URL</button>
+          <button id="logout" class="x">Lock</button>` : ""}
+        </div>
+        ${MODE === "rehearsal" ? '<div class="warn">REHEARSAL SANDBOX: Synthetic local data — does not touch your Google Sheet.</div>' : ""}
+        <p class="dim">Checked in &amp; approved: <b>${L.length}</b> · Founders <b>${L.filter(p => p.r === "F").length}</b> · Engineers <b>${nE}</b> · Active missions <b>${A.length}/${S.missions.length}</b> · Allocation ${S.pub ? '<b class="cy">PUBLISHED</b>' : '<b class="gold">awaiting approval</b>'}</p>
+
+        ${(S.q || []).length ? `<h2>Reception verification queue (${S.q.length})</h2>` + S.q.map((q, i) => `
+          <div class="warn">${esc(q.n)} → ${(q.c || []).map(id => {
+            const p = S.people.find(x => x.id === id);
+            return p ? `<button data-q="${i}" data-id="${esc(id)}">Confirm ${esc(p.n)} (${esc(p.s)})</button>` : "";
+          }).join(" ")} <button class="x" data-qd="${i}">Dismiss</button></div>`).join("") : ""}
+
+        <h2>Stage &amp; Projector Control</h2>
+        <div class="row">
+          ${["Idle", "I Awakening", "II Discovery"].map((t, i) => `<button data-ph="${i}" class="${S.phase === i ? "g" : ""}">${t}</button>`).join("")}
+          <button data-cd class="g">III Start 10s countdown</button>
+          <button data-ph="4" ${S.pub ? "" : "disabled"}>IV Reveal mode</button>
+          <button id="nx" class="g" ${S.pub && S.phase >= 4 ? "" : "disabled"}>Reveal next team (${S.rev}/${S.missions.length})</button>
+          <button id="auto" ${S.pub ? "" : "disabled"}>Auto-reveal</button>
+          <button data-ph="5">V Execution</button>
+          <label>Deadline <input type="datetime-local" id="dl" value="${esc(S.dl)}"></label>
+        </div>
+
+        <h2>Matchmaking &amp; Sheet Sync</h2>
+        ${over ? `<div class="warn"><b>Capacity gate:</b> ${nE} engineers across ${A.length} active missions (max ${mx}/team). Add ${need} more challenge(s) or raise max/team.<br><button id="pa" class="x" style="margin-top:6px">Publish anyway</button></div>`
+               : `<p class="dim">Capacity OK: ${nE} checked-in engineers across ${A.length} active missions (max ${mx} per team).</p>`}
+        <div class="row">
+          <button id="rm">Recalculate &amp; Sync Sheet</button>
+          <label>Max per team (0=auto) <input id="cap" type="number" min="0" value="${S.cap}" style="width:70px"></label>
+          <button id="pub" class="g" ${over && !S.pub ? "disabled" : ""}>${S.pub ? "Unpublish" : "Approve &amp; publish allocation"}</button>
+          <button id="un">Undo</button>
+          <button id="ex">Export teams CSV</button>
+          <button class="x" id="rst">Reset event</button>
+        </div>
+        <textarea id="csvbox" style="display:none;height:120px;margin-top:8px" placeholder="CSV"></textarea>
+
+        <h2>Teams (${S.missions.length} Challenges)</h2>
+        <div class="teams">
+          ${S.missions.map((m, i) => {
+            const mem = S.people.filter(p => p.tm === m.id && elig(p)), on = A.includes(m);
+            return `<div class="tc">
+              <b class="gold">${esc(m.id)} · ${esc(m.nm)}</b>
+              <span class="pill">${on ? (m.host ? esc(m.host) + "-hosted" : "active") : "no founder checked in"}</span>
+              <select data-stt="${esc(m.id)}" style="margin-top:4px">${["Building", "Prototype", "Submitted"].map(s => `<option ${S.st[m.id] === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+              <div class="dim" style="margin:6px 0">${esc(m.ch)}</div>
+              ${mem.map(p => `<div>${p.r === "F" ? "★" : "·"} ${esc(p.n)} ${p.lk ? "🔒" : ""}<div class="dim" style="font-size:11px">${esc(p.why || ROLE(p))}</div></div>`).join("") || '<div class="dim">empty</div>'}
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="row" style="margin-top:10px">
+          <input id="nm" placeholder="New mission name" style="width:210px">
+          <input id="nd" placeholder="Need tags e.g. ai,backend" style="width:210px">
+          <button id="am">Add mission</button>
+          <button id="ah1" class="g">Add as SuLe challenge</button>
+          <button id="ah2" class="g">Add as WPark challenge</button>
+        </div>
+
+        <h2>Roster (${rows.length} shown)</h2>
+        <div class="row" style="margin-bottom:8px">
+          <select id="fl">${["all", "approved", "pending", "reserve", "present", "absent"].map(f => `<option ${f === flt ? "selected" : ""}>${f}</option>`).join("")}</select>
+          <button id="imp">Import CSV (name,role,company,tags,status)</button>
+          <input type="file" id="file" accept=".csv" hidden>
+        </div>
+        <table>
+          <tr><th>ID<th>Name<th>Role<th>Skill Tags<th>Prefs (C01..C09)<th>Status<th>Team (Col P)<th>Check-in (Col F)</tr>
+          ${rows.map(p => `<tr>
+            <td class="dim">${esc(p.id)}
+            <td>${esc(p.n)}${p.syn ? ' <span class="pill">SYN</span>' : ""}${p.co ? `<div class="dim" style="font-size:11px">${esc(p.co)}</div>` : ""}
+            <td>${ROLE(p)}
+            <td><input data-tg="${esc(p.id)}" value="${esc((p.t || []).join(","))}" style="width:155px">
+            <td>${p.r === "F" ? '<span class="dim">—</span>' : `<input data-pf="${esc(p.id)}" value="${esc((p.prefs || []).join(","))}" placeholder="C01,C04" style="width:105px">`}
+            <td>${p.r === "F" ? '<span class="pill">approved</span>' : `<select data-s="${esc(p.id)}">${["approved", "pending", "reserve", "staff"].map(s => `<option ${p.s === s ? "selected" : ""}>${s}</option>`).join("")}</select>`}
+            <td>${p.r === "F" ? `<span class="gold">${esc(p.m || "")}</span>` : `<select data-t="${esc(p.id)}"><option value="">auto ${p.tm && !p.lk ? "(" + esc(p.tm) + ")" : ""}</option>${S.missions.map(m => `<option value="${esc(m.id)}" ${p.tm === m.id && p.lk ? "selected" : ""}>🔒 ${esc(m.id)} ${esc(m.nm)}</option>`).join("")}</select>`}
+            <td><button data-ci="${esc(p.id)}" class="${p.ci ? "g" : ""}">${p.ci ? "Checked in ✓" : "Check in"}</button>
+          </tr>`).join("")}
+        </table>
+        <p class="dim" style="margin-top:14px">Tip: Press <b>N</b> on the projector to toggle the top navigation bar, and <b>M</b> in Arena to unmute reveal audio.</p>
+      </div>`;
+
+    const on = (s, fn) => document.querySelectorAll(s).forEach(e => e.onclick = () => fn(e));
+    const ch = (s, fn) => document.querySelectorAll(s).forEach(e => e.onchange = () => fn(e));
+
+    $("#mode").onclick = () => { AR = !AR; go("admin"); };
+    if ($("#pull")) $("#pull").onclick = async () => {
+      setSyncLabel("Refreshing…", "gold");
+      const r = await apiPost("adminState");
+      if (r && r.ok) { applyServerAdminPayload(r); match(); setSyncLabel("Synced with Sheet ✓", "cy"); redraw(); }
+    };
+    if ($("#apiCfg")) $("#apiCfg").onclick = () => renderSetupPrompt("admin");
+    if ($("#logout")) $("#logout").onclick = () => { setAdminToken(""); go("admin"); };
+    if ($("#code")) $("#code").onchange = e => { S.code = e.target.value.trim(); syncAdminToSheet({ receptionCode: S.code }); };
+
+    on("[data-ph]", e => { S.phase = +e.dataset.ph; if (S.phase === 4) S.rev = 0; syncAdminToSheet(); redraw(); });
+    on("[data-cd]", () => { S.phase = 3; S.cd = Date.now() + 1e4; syncAdminToSheet(); redraw(); });
+    $("#nx").onclick = () => { S.rev = Math.min(S.missions.length, S.rev + 1); syncAdminToSheet(); redraw(); };
+    $("#auto").onclick = () => {
+      S.phase = 4; S.rev = 0; syncAdminToSheet();
+      const iv = setInterval(() => {
+        S.rev++; syncAdminToSheet(); redraw();
+        if (S.rev >= S.missions.length) clearInterval(iv);
+      }, 6000);
+    };
+    $("#dl").onchange = e => { S.dl = e.target.value; syncAdminToSheet(); };
+    if ($("#pa")) $("#pa").onclick = () => { S.pub = true; syncAdminToSheet(); redraw(); };
+
+    $("#rm").onclick = () => commit();
+    $("#cap").onchange = e => commit(() => { S.cap = +e.target.value || 0; });
+    $("#pub").onclick = () => { S.pub = !S.pub; syncAdminToSheet(); redraw(); };
+    $("#un").onclick = () => { if (hist.length) { S.people = JSON.parse(hist.pop()); syncAdminToSheet(); redraw(); } };
+    $("#ex").onclick = exportCsv;
+    $("#rst").onclick = async () => {
+      window._rc = !window._rc;
+      $("#rst").textContent = window._rc ? "Click again to confirm reset" : "Reset event";
+      if (!window._rc) {
+        if (MODE === "rehearsal") { S = initEmptyState(true); saveRehearsal(); redraw(); }
+        else {
+          setSyncLabel("Resetting Google Sheet…", "gold");
+          const r = await apiPost("resetEvent");
+          if (r && r.ok) { applyServerAdminPayload(r); setSyncLabel("Reset complete ✓", "cy"); redraw(); }
+        }
+      }
+    };
+
+    on("[data-q]", e => {
+      const p = S.people.find(x => x.id === e.dataset.id);
+      commit(() => { if (p) { p.ci = true; p.at = Date.now(); } S.q.splice(+e.dataset.q, 1); });
+    });
+    on("[data-qd]", e => { S.q.splice(+e.dataset.qd, 1); syncAdminToSheet(); redraw(); });
+    ch("[data-stt]", e => { S.st[e.dataset.stt] = e.value; syncAdminToSheet(); });
+
+    const createMission = async (host = "") => {
+      const nm = $("#nm").value.trim();
+      if (!nm) return;
+      const need = $("#nd").value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      if (MODE === "rehearsal") {
+        commit(() => S.missions.push({ id: "C" + String(S.missions.length + 1).padStart(2, "0"), host, nm: nm.toUpperCase(), ch: `Build a working prototype for ${nm}.`, need, dom: need[0] || "" }));
+      } else {
+        setSyncLabel("Adding mission to Sheet…", "gold");
+        const r = await apiPost("addMission", { nm, need, dom: need[0] || "", host });
+        if (r && r.ok) { applyServerAdminPayload(r); commit(); }
+      }
+    };
+    $("#am").onclick = () => createMission("");
+    $("#ah1").onclick = () => createMission("SuLe");
+    $("#ah2").onclick = () => createMission("WPark");
+
+    $("#fl").onchange = e => { flt = e.target.value; redraw(); };
+    on("[data-ci]", e => commit(() => {
+      const p = S.people.find(x => x.id === e.dataset.ci);
+      if (p) { p.ci = !p.ci; if (p.ci) p.at = Date.now(); }
+    }));
+    ch("[data-s]", e => commit(() => { const p = S.people.find(x => x.id === e.dataset.s); if (p) p.s = e.value; }));
+    ch("[data-tg]", e => commit(() => { const p = S.people.find(x => x.id === e.dataset.tg); if (p) p.t = e.value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean); }));
+    ch("[data-pf]", e => commit(() => { const p = S.people.find(x => x.id === e.dataset.pf); if (p) p.prefs = e.value.split(",").map(s => s.trim().toUpperCase()).filter(Boolean).slice(0, 3); }));
+    ch("[data-t]", e => commit(() => {
+      const p = S.people.find(x => x.id === e.dataset.t);
+      if (p) { p.tm = e.value || null; p.lk = !!e.value; p.why = p.lk ? "Locked by organiser" : ""; }
+    }));
+
+    $("#imp").onclick = () => $("#file").click();
+    $("#file").onchange = async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const parsed = text.split(/\r?\n/).slice(1).filter(Boolean).map(l => {
+        const c = l.split(",").map(s => s.replace(/^"|"$/g, "").trim());
+        return { name: c[0], role: c[1], company: c[2], tags: (c[3] || "").split(/[;|]/).map(s => s.trim().toLowerCase()).filter(Boolean), status: c[4] || "pending" };
+      }).filter(r => r.name);
+      if (MODE === "rehearsal") {
+        commit(() => parsed.forEach((r, i) => S.people.push({ id: "i" + Date.now() + i, n: r.name, r: /found/i.test(r.role) ? "F" : "E", s: r.status, co: r.company, t: r.tags, prefs: [], ci: false, syn: 1 })));
+      } else {
+        setSyncLabel("Importing CSV to Sheet…", "gold");
+        const r = await apiPost("importCsv", { rows: parsed });
+        if (r && r.ok) { applyServerAdminPayload(r); setSyncLabel("Imported ✓", "cy"); redraw(); }
+      }
+    };
+  };
+
+  redraw();
+
+  // Auto-poll live check-ins from phones every 6s when organiser isn't actively typing in an input
+  if (MODE === "live") {
+    pollTimer = setInterval(async () => {
+      if (savingBusy || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
+      try {
+        const r = await apiPost("adminState");
+        if (r && r.ok) {
+          const prevCI = JSON.stringify(S.people.map(p => [p.id, p.ci])) + JSON.stringify(S.q);
+          applyServerAdminPayload(r);
+          const nextCI = JSON.stringify(S.people.map(p => [p.id, p.ci])) + JSON.stringify(S.q);
+          if (prevCI !== nextCI) { match(); redraw(); }
+        }
+      } catch (e) {}
+    }, 6000);
+  }
+}
+
+// Keyboard shortcut 'N' hides nav bar on projector; '?kiosk=1' hides nav bar for QR code links
+addEventListener("keydown", e => {
+  if (e.key === "n" && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
+    document.body.classList.toggle("kiosk");
+  }
+});
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dataset.v));
+
+const params = new URLSearchParams(location.search);
+if (params.get("kiosk") === "1") document.body.classList.add("kiosk");
+const initialView = ["gate","arena","admin","matching","examples","mission","rehearsal"].includes(params.get("view")) ? params.get("view") : "gate";
+go(initialView);
+</script>
+</body>
+</html>
