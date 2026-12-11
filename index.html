@@ -138,13 +138,25 @@ let hist = [], redraw = () => {}, pollTimer = null, TOK = 0, RT = [], AR = false
 // ---------------------------------------------------------------------------
 // Google Apps Script API Client (text/plain avoids CORS preflight rejection)
 // ---------------------------------------------------------------------------
+function parseApiResponse(text) {
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    const titleMatch = text.match(/<title>([^<]+)<\/title>/i);
+    const bodyMatch = text.match(/Script function not found:[^<]+|Authorization is required[^<]+|Exception:[^<]+/i);
+    const hint = (bodyMatch && bodyMatch[0]) || (titleMatch && titleMatch[1]) || "Non-JSON HTML response (check Apps Script 'Who has access: Anyone' & New Version deployment)";
+    throw new Error("Apps Script returned HTML instead of JSON: " + hint.trim());
+  }
+}
+
 async function apiGet(params = {}) {
   const base = getApiUrl();
   if (!base) throw new Error("NO_API_URL");
   const qs = new URLSearchParams(params).toString();
   const url = base + (base.includes("?") ? "&" : "?") + qs;
-  const res = await fetch(url, { method: "GET", cache: "no-store" });
-  return res.json();
+  const res = await fetch(url, { method: "GET", redirect: "follow", cache: "no-store" });
+  const text = await res.text();
+  return parseApiResponse(text);
 }
 
 async function apiPost(action, payload = {}) {
@@ -153,10 +165,11 @@ async function apiPost(action, payload = {}) {
   const token = getAdminToken();
   const res = await fetch(base, {
     method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    redirect: "follow",
     body: JSON.stringify({ action, token, ...payload })
   });
-  const data = await res.json();
+  const text = await res.text();
+  const data = parseApiResponse(text);
   if (data && data.authError) setAdminToken("");
   return data;
 }
@@ -405,7 +418,12 @@ function renderAdminLogin(targetRoute, title) {
         $("#pg").disabled = false;
       }
     } catch (err) {
-      $("#pm").textContent = "Network error reaching Google Sheets API.";
+      const pingUrl = esc(getApiUrl() + "?action=ping");
+      const isFile = location.protocol === "file:";
+      $("#pm").innerHTML = `Could not reach Apps Script API (${esc(err && err.message ? err.message : "Failed to fetch")}).<br><br>` +
+        `1. <a href="${pingUrl}" target="_blank" rel="noopener" style="color:var(--c)">Click here to test your /exec?action=ping URL</a> (also test in Incognito — it must show <code>{"ok":true,...}</code> without asking to sign in).<br>` +
+        `2. In Apps Script → <b>Deploy → Manage deployments → Edit (✏️)</b>, set <b>Version: New version</b> and <b>Who has access: Anyone</b> (not "Anyone within org" or "Anyone with Google account").` +
+        (isFile ? `<br>3. You opened <code>file://</code> directly — run via <code>http://localhost</code> or <code>github.io</code> if your browser blocks <code>file://</code> redirects.` : "");
       $("#pg").disabled = false;
     }
   };
